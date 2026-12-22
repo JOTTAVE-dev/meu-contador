@@ -15,6 +15,7 @@ cai automaticamente na fatura certa). Funciona como app no celular (PWA).
 | **+** | Novo lançamento: valor, o que foi, onde, dia, forma de pagamento, cartão, parcelas e categoria |
 | **Cartões** | Fatura do mês, limite usado, gráfico das próximas faturas e compras de cada fatura (ex.: 3/10) |
 | **Contas** | Contas fixas (aluguel, luz, internet...) com status pago/pendente/atrasado em cada mês |
+| **Investimentos** | Aplicações e resgates (CDB, poupança...), total guardado e quanto sobrou na conta no mês. Acesso pelo card no Início |
 
 ### Como as parcelas funcionam
 
@@ -39,6 +40,8 @@ da compra**: as parcelas já pagas ficam nos meses anteriores e as que faltam ap
 1. Crie um projeto em [supabase.com](https://supabase.com) (o plano grátis basta).
 2. Vá em **SQL Editor → New query**, cole todo o conteúdo de
    [`supabase/migrations/20261014000000_init.sql`](supabase/migrations/20261014000000_init.sql) e clique em **Run**.
+   Depois faça o mesmo com [`supabase/migrations/20261222000000_investments.sql`](supabase/migrations/20261222000000_investments.sql)
+   (tabela de investimentos).
 3. Em **Project Settings → API** (ou **Connect**), copie a **Project URL** e a chave **anon / publishable**.
 4. (Opcional) Em **Authentication → Sign In / Providers → Email**, desligue *Confirm email* se não
    quiser confirmar o e-mail ao criar a conta.

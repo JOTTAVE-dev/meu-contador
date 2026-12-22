@@ -4,7 +4,7 @@ import useSWR, { mutate } from "swr";
 import { useAuth } from "@/components/AuthProvider";
 import { addMonths, monthEnd, monthStart } from "./format";
 import { supabase } from "./supabase";
-import type { Bill, Card, Expense, Income, Installment } from "./types";
+import type { Bill, Card, Expense, Income, Installment, Investment } from "./types";
 
 const EXPENSE_FIELDS =
   "id, description, place, amount, date, method, card_id, installments, category, bill_id, bill_month";
@@ -78,6 +78,20 @@ export function useCreditInstallments(fromMonth: string, months: number) {
   );
 }
 
+/** Todas as aplicações e resgates (poucas linhas; os totais são calculados na tela). */
+export function useInvestments() {
+  const { userId } = useAuth();
+  return useSWR(["investments", userId], () =>
+    run<Investment[]>(
+      supabase()
+        .from("investments")
+        .select("id, kind, asset, amount, date")
+        .order("date", { ascending: false })
+        .order("created_at", { ascending: false }),
+    ),
+  );
+}
+
 /** Contas fixas já pagas no mês */
 export function usePaidBills(month: string) {
   const { userId } = useAuth();
@@ -139,6 +153,14 @@ export const db = {
   saveBill: (row: Row<Bill>, id?: string) =>
     write(id ? supabase().from("bills").update(row).eq("id", id) : supabase().from("bills").insert(row)),
   deleteBill: (id: string) => write(supabase().from("bills").delete().eq("id", id)),
+
+  saveInvestment: (row: Row<Investment>, id?: string) =>
+    write(
+      id
+        ? supabase().from("investments").update(row).eq("id", id)
+        : supabase().from("investments").insert(row),
+    ),
+  deleteInvestment: (id: string) => write(supabase().from("investments").delete().eq("id", id)),
 };
 
 export async function fetchExpense(id: string) {
