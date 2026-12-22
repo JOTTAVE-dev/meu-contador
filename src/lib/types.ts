@@ -52,6 +52,21 @@ export type Investment = {
   date: string;
 };
 
+/** Salário mensal que vale a partir de start_month ("AAAA-MM-01"). */
+export type Budget = {
+  id: string;
+  start_month: string;
+  amount: number;
+};
+
+/** Valor extra que vale só para um mês (bônus, 13º...). */
+export type BudgetExtra = {
+  id: string;
+  month: string;
+  description: string;
+  amount: number;
+};
+
 export type Installment = {
   id: string;
   expense_id: string;

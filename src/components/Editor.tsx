@@ -2,9 +2,10 @@
 
 import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
 import { fetchExpense } from "@/lib/data";
-import { dayInMonth, monthStart, todayISO } from "@/lib/format";
+import { dayInMonth, monthLabel, monthStart, todayISO } from "@/lib/format";
 import type { Bill, Card, Income, Investment } from "@/lib/types";
 import { BillForm } from "./BillForm";
+import { BudgetForm } from "./BudgetForm";
 import { CardForm } from "./CardForm";
 import { InvestmentForm } from "./InvestmentForm";
 import { TransactionForm, type TransactionInitial } from "./TransactionForm";
@@ -14,7 +15,8 @@ type Panel =
   | { type: "transaction"; initial: TransactionInitial }
   | { type: "card"; card?: Card }
   | { type: "bill"; bill?: Bill }
-  | { type: "investment"; investment?: Investment };
+  | { type: "investment"; investment?: Investment }
+  | { type: "budget"; month: string };
 
 type Editor = {
   newTransaction: () => void;
@@ -24,6 +26,7 @@ type Editor = {
   editCard: (card?: Card) => void;
   editBill: (bill?: Bill) => void;
   editInvestment: (investment?: Investment) => void;
+  editBudget: (month: string) => void;
 };
 
 const EditorContext = createContext<Editor | null>(null);
@@ -72,6 +75,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       editCard: (card) => setPanel({ type: "card", card }),
       editBill: (bill) => setPanel({ type: "bill", bill }),
       editInvestment: (investment) => setPanel({ type: "investment", investment }),
+      editBudget: (month) => setPanel({ type: "budget", month }),
     }),
     [setPanel],
   );
@@ -87,6 +91,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     bill: panel?.type === "bill" && panel.bill ? "Editar conta fixa" : "Nova conta fixa",
     investment:
       panel?.type === "investment" && panel.investment ? "Editar movimentação" : "Nova movimentação",
+    budget: panel?.type === "budget" ? `Orçamento de ${monthLabel(panel.month)}` : "Orçamento",
   };
 
   return (
@@ -100,6 +105,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
           {panel.type === "card" && <CardForm card={panel.card} onDone={close} />}
           {panel.type === "bill" && <BillForm bill={panel.bill} onDone={close} />}
           {panel.type === "investment" && <InvestmentForm investment={panel.investment} onDone={close} />}
+          {panel.type === "budget" && <BudgetForm month={panel.month} onDone={close} />}
         </Sheet>
       )}
     </EditorContext>
