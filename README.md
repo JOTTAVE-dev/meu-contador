@@ -10,7 +10,7 @@ cai automaticamente na fatura certa). Funciona como app no celular (PWA).
 
 | Tela | O que faz |
 |---|---|
-| **Início** | Saldo do mês, entradas × saídas, contas a pagar, gastos por categoria e por forma de pagamento |
+| **Início** | Quanto ainda pode gastar no mês (orçamento = salário + extras do mês, menos o que já gastou), contas a pagar, gastos por categoria e por forma de pagamento |
 | **Extrato** | Todos os lançamentos do mês, com busca e filtro (Pix, Débito, Crédito...) |
 | **+** | Novo lançamento: valor, o que foi, onde, dia, forma de pagamento, cartão, parcelas e categoria |
 | **Cartões** | Fatura do mês, limite usado, gráfico das próximas faturas e compras de cada fatura (ex.: 3/10) |
@@ -41,7 +41,8 @@ da compra**: as parcelas já pagas ficam nos meses anteriores e as que faltam ap
 2. Vá em **SQL Editor → New query**, cole todo o conteúdo de
    [`supabase/migrations/20261014000000_init.sql`](supabase/migrations/20261014000000_init.sql) e clique em **Run**.
    Depois faça o mesmo com [`supabase/migrations/20261222000000_investments.sql`](supabase/migrations/20261222000000_investments.sql)
-   (tabela de investimentos).
+   (tabela de investimentos) e com [`supabase/migrations/20261222010000_budgets.sql`](supabase/migrations/20261222010000_budgets.sql)
+   (orçamento do mês).
 3. Em **Project Settings → API** (ou **Connect**), copie a **Project URL** e a chave **anon / publishable**.
 4. (Opcional) Em **Authentication → Sign In / Providers → Email**, desligue *Confirm email* se não
    quiser confirmar o e-mail ao criar a conta.

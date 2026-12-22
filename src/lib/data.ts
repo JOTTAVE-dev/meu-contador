@@ -4,7 +4,7 @@ import useSWR, { mutate } from "swr";
 import { useAuth } from "@/components/AuthProvider";
 import { addMonths, monthEnd, monthStart } from "./format";
 import { supabase } from "./supabase";
-import type { Bill, Card, Expense, Income, Installment, Investment } from "./types";
+import type { Bill, Budget, BudgetExtra, Card, Expense, Income, Installment, Investment } from "./types";
 
 const EXPENSE_FIELDS =
   "id, description, place, amount, date, method, card_id, installments, category, bill_id, bill_month";
@@ -92,6 +92,28 @@ export function useInvestments() {
   );
 }
 
+/** Todos os salários mensais cadastrados (cada um vale a partir do seu mês). */
+export function useBudgets() {
+  const { userId } = useAuth();
+  return useSWR(["budgets", userId], () =>
+    run<Budget[]>(supabase().from("budgets").select("id, start_month, amount").order("start_month")),
+  );
+}
+
+/** Extras do mês (bônus, 13º...). */
+export function useBudgetExtras(month: string) {
+  const { userId } = useAuth();
+  return useSWR(["budget-extras", userId, month], () =>
+    run<BudgetExtra[]>(
+      supabase()
+        .from("budget_extras")
+        .select("id, month, description, amount")
+        .eq("month", monthStart(month))
+        .order("created_at"),
+    ),
+  );
+}
+
 /** Contas fixas já pagas no mês */
 export function usePaidBills(month: string) {
   const { userId } = useAuth();
@@ -162,6 +184,51 @@ export const db = {
     ),
   deleteInvestment: (id: string) => write(supabase().from("investments").delete().eq("id", id)),
 };
+
+/**
+ * Salva o orçamento de um mês. O salário (base) só é gravado se mudou: ele
+ * passa a valer a partir deste mês. Extras novos são inseridos e os
+ * removidos, apagados.
+ */
+export async function saveMonthBudget({
+  month,
+  base,
+  baseChanged,
+  addExtras,
+  removeExtraIds,
+}: {
+  month: string;
+  base: number;
+  baseChanged: boolean;
+  addExtras: { description: string; amount: number }[];
+  removeExtraIds: string[];
+}) {
+  const start = monthStart(month);
+  const check = async (q: PromiseLike<{ error: { message: string } | null }>) => {
+    const { error } = await q;
+    if (error) throw new Error(error.message);
+  };
+  try {
+    if (baseChanged) {
+      const existing = await run<{ id: string }[]>(
+        supabase().from("budgets").select("id").eq("start_month", start),
+      );
+      await check(
+        existing.length
+          ? supabase().from("budgets").update({ amount: base }).eq("id", existing[0].id)
+          : supabase().from("budgets").insert({ start_month: start, amount: base }),
+      );
+    }
+    if (removeExtraIds.length) {
+      await check(supabase().from("budget_extras").delete().in("id", removeExtraIds));
+    }
+    if (addExtras.length) {
+      await check(supabase().from("budget_extras").insert(addExtras.map((e) => ({ ...e, month: start }))));
+    }
+  } finally {
+    await refreshAll();
+  }
+}
 
 export async function fetchExpense(id: string) {
   return run<Expense>(supabase().from("expenses").select(EXPENSE_FIELDS).eq("id", id).single());
