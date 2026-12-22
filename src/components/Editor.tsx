@@ -3,16 +3,18 @@
 import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
 import { fetchExpense } from "@/lib/data";
 import { dayInMonth, monthStart, todayISO } from "@/lib/format";
-import type { Bill, Card, Income } from "@/lib/types";
+import type { Bill, Card, Income, Investment } from "@/lib/types";
 import { BillForm } from "./BillForm";
 import { CardForm } from "./CardForm";
+import { InvestmentForm } from "./InvestmentForm";
 import { TransactionForm, type TransactionInitial } from "./TransactionForm";
 import { Sheet } from "./ui";
 
 type Panel =
   | { type: "transaction"; initial: TransactionInitial }
   | { type: "card"; card?: Card }
-  | { type: "bill"; bill?: Bill };
+  | { type: "bill"; bill?: Bill }
+  | { type: "investment"; investment?: Investment };
 
 type Editor = {
   newTransaction: () => void;
@@ -21,6 +23,7 @@ type Editor = {
   payBill: (bill: Bill, month: string) => void;
   editCard: (card?: Card) => void;
   editBill: (bill?: Bill) => void;
+  editInvestment: (investment?: Investment) => void;
 };
 
 const EditorContext = createContext<Editor | null>(null);
@@ -68,6 +71,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       },
       editCard: (card) => setPanel({ type: "card", card }),
       editBill: (bill) => setPanel({ type: "bill", bill }),
+      editInvestment: (investment) => setPanel({ type: "investment", investment }),
     }),
     [setPanel],
   );
@@ -81,6 +85,8 @@ export function EditorProvider({ children }: { children: ReactNode }) {
           : "Novo lançamento",
     card: panel?.type === "card" && panel.card ? "Editar cartão" : "Novo cartão",
     bill: panel?.type === "bill" && panel.bill ? "Editar conta fixa" : "Nova conta fixa",
+    investment:
+      panel?.type === "investment" && panel.investment ? "Editar movimentação" : "Nova movimentação",
   };
 
   return (
@@ -93,6 +99,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
           )}
           {panel.type === "card" && <CardForm card={panel.card} onDone={close} />}
           {panel.type === "bill" && <BillForm bill={panel.bill} onDone={close} />}
+          {panel.type === "investment" && <InvestmentForm investment={panel.investment} onDone={close} />}
         </Sheet>
       )}
     </EditorContext>

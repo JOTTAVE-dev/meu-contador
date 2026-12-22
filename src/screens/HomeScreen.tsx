@@ -5,8 +5,10 @@ import {
   ArrowUpRight,
   Banknote,
   CalendarClock,
+  ChevronRight,
   CreditCard,
   LogOut,
+  PiggyBank,
   QrCode,
   Sparkles,
   Wallet,
@@ -18,8 +20,9 @@ import { useMonth } from "@/components/MonthProvider";
 import { MovementRow, toMovements } from "@/components/Rows";
 import { BarList, Empty, PageHeader, Section, Skeleton } from "@/components/ui";
 import { CategoryIcon } from "@/lib/constants";
-import { useBills, useCards, useIncomes, useInstallments, usePaidBills } from "@/lib/data";
-import { currentMonth, money, todayISO } from "@/lib/format";
+import { useBills, useCards, useIncomes, useInstallments, useInvestments, usePaidBills } from "@/lib/data";
+import { currentMonth, money, monthEnd, todayISO } from "@/lib/format";
+import { monthFlows, savedUntil } from "@/lib/investments";
 import type { Installment } from "@/lib/types";
 
 export function HomeScreen() {
@@ -32,11 +35,15 @@ export function HomeScreen() {
   const bills = useBills();
   const paid = usePaidBills(month);
   const { data: cards } = useCards();
+  const investments = useInvestments();
 
   const loading = !incomes.data || !installments.data;
   const totalIn = sum(incomes.data?.map((i) => i.amount));
   const totalOut = sum(installments.data?.map((i) => i.amount));
   const balance = totalIn - totalOut;
+  // aplicar não é gasto, mas tira dinheiro da conta: mostra quanto sobrou de fato
+  const invested = monthFlows(investments.data, month);
+  const saved = savedUntil(investments.data, monthEnd(month));
 
   const paidIds = new Set(paid.data?.map((p) => p.bill_id));
   const pendingBills = (bills.data ?? []).filter((b) => b.active && !paidIds.has(b.id));
@@ -90,6 +97,13 @@ export function HomeScreen() {
                 <p className="mt-0.5 text-lg font-semibold">{money(totalOut)}</p>
               </div>
             </div>
+
+            {invested.net !== 0 && (
+              <p className="mt-4 text-sm text-white/80">
+                {invested.net > 0 ? "Foi para investimentos" : "Veio de investimentos"}: {money(Math.abs(invested.net))}{" "}
+                · ficou na conta <b className="text-white">{money(balance - invested.net)}</b>
+              </p>
+            )}
 
             {pendingTotal > 0 && (
               <p className="mt-4 text-sm text-white/80">
@@ -150,6 +164,24 @@ export function HomeScreen() {
               </p>
             )}
           </Section>
+        )}
+
+        {investments.data && (
+          <Link href="/investimentos" className="card flex items-center gap-4 p-4 transition hover:bg-surface-2">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+              <PiggyBank className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted">Investimentos · total guardado</span>
+              <span className="block text-xl font-semibold tracking-tight">{money(saved)}</span>
+              <span className="block truncate text-xs text-muted">
+                {investments.data.length === 0
+                  ? "Registre o que você guarda"
+                  : `No mês: aplicou ${money(invested.applied)} · resgatou ${money(invested.redeemed)}`}
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted" />
+          </Link>
         )}
 
         {!loading && movements.length === 0 && pendingBills.length === 0 && (

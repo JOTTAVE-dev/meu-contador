@@ -42,6 +42,16 @@ export type Expense = {
   bill_month: string | null;
 };
 
+export type InvestmentKind = "aplicacao" | "resgate";
+
+export type Investment = {
+  id: string;
+  kind: InvestmentKind;
+  asset: string;
+  amount: number;
+  date: string;
+};
+
 export type Installment = {
   id: string;
   expense_id: string;
